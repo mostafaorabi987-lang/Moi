@@ -1,0 +1,1096 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>بوابة الفحص الصوتي</title>
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#0d6ecb">
+<link rel="icon" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ناطور">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --blue-1:#0d6ecb;
+    --blue-2:#0fa3a3;
+    --bg:#e9f2fb;
+    --card:#ffffff;
+    --line:#e1eaf3;
+    --text-dark:#152233;
+    --text-mid:#5b6b7c;
+    --text-low:#93a1b0;
+    --green:#1f9d55;
+    --green-bg:#e6f7ec;
+    --warn:#b3790c;
+    --warn-bg:#fdeee0;
+    --red:#d1483f;
+    --red-bg:#fdeceb;
+    --shadow:0 8px 24px rgba(20,60,110,0.10);
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--text-dark);
+    font-family:'Tajawal', sans-serif;
+    min-height:100vh;
+    display:flex; justify-content:center;
+  }
+  .app{
+    width:100%; max-width:480px; min-height:100vh;
+    background:var(--bg);
+    display:flex; flex-direction:column;
+    position:relative;
+    padding-bottom:78px;
+  }
+
+  /* header */
+  header{
+    background: linear-gradient(100deg, var(--blue-1), var(--blue-2));
+    padding:16px 18px 20px;
+    display:flex; align-items:center; justify-content:space-between;
+    border-radius:0 0 22px 22px;
+    box-shadow: 0 8px 20px rgba(13,110,203,0.25);
+  }
+  .hdr-icon{
+    width:36px; height:36px; border-radius:50%;
+    background:rgba(255,255,255,0.15);
+    display:flex; align-items:center; justify-content:center;
+    color:#fff; font-size:16px; border:none; cursor:pointer;
+  }
+  header h1{
+    font-family:'Cairo',sans-serif; font-weight:800; font-size:19px; color:#fff;
+    letter-spacing:0.2px;
+  }
+
+  main{ flex:1; padding:16px 16px 6px; }
+  .tab-panel{ display:none; }
+  .tab-panel.active{ display:block; animation: fadeIn .2s ease; }
+  @keyframes fadeIn{ from{opacity:0; transform:translateY(4px);} to{opacity:1; transform:translateY(0);} }
+
+  .no-support{
+    background: var(--red-bg); border:1px solid rgba(209,72,63,0.25);
+    color:#9a352c; font-size:12.5px; padding:12px 14px; border-radius:14px;
+    margin-bottom:14px; line-height:1.7;
+  }
+
+  /* session card */
+  .session-card{
+    background:var(--card); border:1px solid var(--line);
+    border-radius:18px; padding:16px; box-shadow:var(--shadow);
+    margin-bottom:14px;
+  }
+  .mic-search-zone{
+    display:flex; flex-direction:column; align-items:center; gap:12px;
+    padding:10px 0 4px;
+  }
+  .big-mic-btn{
+    width:84px; height:84px; border-radius:50%; border:none; cursor:pointer;
+    background: linear-gradient(145deg, var(--blue-1), var(--blue-2));
+    color:#fff; display:flex; align-items:center; justify-content:center;
+    box-shadow:0 10px 24px rgba(13,110,203,0.3);
+    transition: transform .15s ease;
+  }
+  .big-mic-btn:active{ transform:scale(0.95); }
+  .big-mic-btn.listening{
+    background: linear-gradient(145deg, #e6544a, #c9382f);
+    animation:pulse 1.4s infinite;
+  }
+  @keyframes pulse{
+    0%{ box-shadow:0 0 0 0 rgba(230,84,74,0.35); }
+    70%{ box-shadow:0 0 0 16px rgba(230,84,74,0); }
+    100%{ box-shadow:0 0 0 0 rgba(230,84,74,0); }
+  }
+  .mic-status{ font-size:13px; color:var(--text-mid); text-align:center; font-family:'Cairo',sans-serif; font-weight:700; }
+
+  .transcript-box{
+    margin-top:14px; background:var(--bg); border:1px solid var(--line); border-radius:12px;
+    padding:10px 12px; font-size:13px; color:var(--text-mid); text-align:center;
+  }
+
+  .result-box{ margin-top:12px; }
+  .result-card{
+    border-radius:16px; padding:16px; text-align:center; border:1.5px solid var(--line);
+  }
+  .result-card.ok{ background:var(--green-bg); border-color:var(--green); }
+  .result-card.wanted{ background:var(--warn-bg); border-color:var(--warn); }
+  .result-card.bad{ background:var(--red-bg); border-color:var(--red); }
+  .result-plate{ font-family:'Cairo',sans-serif; font-weight:800; font-size:22px; letter-spacing:2px; margin-bottom:6px; }
+  .result-label{ font-size:14px; font-weight:700; font-family:'Cairo',sans-serif; }
+  .result-card.ok .result-label{ color:var(--green); }
+  .result-card.wanted .result-label{ color:var(--warn); }
+  .result-card.bad .result-label{ color:var(--red); }
+
+  .manual-row{ display:flex; gap:8px; margin-top:16px; }
+  .manual-row input{
+    flex:1; background:var(--bg); border:1px solid var(--line); border-radius:10px;
+    padding:9px 10px; color:var(--text-dark); font-size:13px; font-family:'Tajawal',sans-serif;
+  }
+  .manual-row button.add{
+    background:var(--blue-1); border:none; border-radius:10px; padding:0 16px;
+    font-family:'Cairo',sans-serif; font-weight:700; color:#fff; cursor:pointer;
+  }
+
+  /* table card */
+  .table-card{ background:var(--card); border:1px solid var(--line); border-radius:18px; overflow:hidden; box-shadow:var(--shadow); }
+  table{ width:100%; border-collapse:collapse; }
+  thead th{
+    background: linear-gradient(95deg, var(--blue-1), var(--blue-2));
+    font-family:'Cairo',sans-serif; font-weight:700; font-size:13px; color:#fff;
+    padding:12px 8px; text-align:center;
+  }
+  tbody td{ padding:13px 8px; text-align:center; font-size:14px; border-bottom:1px solid var(--line); }
+  tbody tr:last-child td{ border-bottom:none; }
+  tbody tr.ok{ background:var(--green-bg); }
+  tbody tr.warn{ background:var(--warn-bg); }
+  tbody tr.bad{ background:var(--red-bg); }
+  .plate-num{ font-family:'Cairo',sans-serif; font-weight:800; font-size:16px; color:var(--text-dark); }
+  .plate-let{ font-family:'Cairo',sans-serif; font-weight:700; font-size:16px; letter-spacing:2px; color:var(--text-dark); }
+  .status-icon{ font-size:16px; }
+  .status-icon.ok{ color:var(--green); }
+  .status-icon.warn{ color:var(--warn); }
+  .status-icon.bad{ color:var(--red); }
+  .status-label{ font-size:10px; display:block; margin-top:2px; color:var(--text-mid); }
+  .empty-row td{ padding:34px 10px; color:var(--text-low); font-size:12.5px; }
+  .table-scroll{ max-height:280px; overflow-y:auto; }
+
+  .session-count-wrap{ display:flex; justify-content:center; margin-top:-14px; position:relative; z-index:2; }
+  .session-count{
+    background:var(--blue-1); color:#fff; font-size:12px; padding:8px 18px;
+    border-radius:100px; display:flex; align-items:center; gap:8px;
+    box-shadow:0 6px 14px rgba(13,110,203,0.3);
+  }
+  .session-count b{ font-family:'Cairo',sans-serif; }
+  .undo-btn{
+    background:#fff; border:1px solid var(--line); color:var(--text-mid);
+    border-radius:100px; padding:8px 14px; font-size:11.5px; font-family:'Cairo',sans-serif; font-weight:700;
+    box-shadow:var(--shadow); cursor:pointer;
+  }
+
+  /* item actions (delete / note / share) */
+  .item-actions{ display:flex; gap:6px; margin-top:8px; }
+  .mini-btn{
+    background:var(--bg); border:1px solid var(--line); color:var(--text-mid);
+    border-radius:8px; padding:5px 9px; font-size:10.5px; cursor:pointer; font-family:'Tajawal',sans-serif;
+  }
+  .mini-btn.danger{ color:var(--red); border-color:rgba(209,72,63,0.3); }
+  .log-item{ align-items:flex-start; }
+  .log-item-right{ display:flex; flex-direction:column; align-items:flex-end; gap:6px; }
+  .note-txt{ font-size:10.5px; color:var(--blue-1); display:block; margin-top:2px; }
+
+  /* print button */
+  .print-btn{
+    border:1.5px solid var(--text-mid); color:var(--text-mid); background:#fff;
+    border-radius:100px; padding:7px 12px; font-size:11px; font-family:'Cairo',sans-serif; font-weight:700; cursor:pointer;
+  }
+
+  /* stats card */
+  .stats-card{ margin-bottom:14px; }
+  .stats-grid{ display:grid; grid-template-columns:repeat(4,1fr); gap:8px; }
+  .stat-box{
+    background:var(--card); border:1px solid var(--line); border-radius:14px;
+    padding:12px 6px; text-align:center; box-shadow:var(--shadow);
+  }
+  .stat-box b{ display:block; font-family:'Cairo',sans-serif; font-size:18px; color:var(--blue-1); }
+  .stat-box span{ font-size:10px; color:var(--text-low); }
+  .stat-box.wanted b{ color:var(--warn); }
+  .stat-box.ok b{ color:var(--green); }
+  .chart-wrap{
+    display:flex; align-items:flex-end; gap:6px; height:90px; margin-top:12px;
+    background:var(--card); border:1px solid var(--line); border-radius:14px; padding:10px 12px 4px;
+    box-shadow:var(--shadow);
+  }
+  .chart-bar-wrap{ flex:1; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; height:100%; }
+  .chart-bar{
+    width:60%; background:linear-gradient(180deg,var(--blue-2),var(--blue-1)); border-radius:4px 4px 0 0;
+    display:flex; align-items:flex-start; justify-content:center; min-height:8px;
+  }
+  .chart-bar span{ font-size:9px; color:#fff; margin-top:2px; }
+  .chart-label{ font-size:9px; color:var(--text-low); margin-top:4px; }
+  .chart-caption{ text-align:center; font-size:10.5px; color:var(--text-low); margin-top:6px; }
+
+  @media print{
+    nav.bottom-nav, header, .session-card, .download-row, .import-row, .import-status,
+    .wanted-config, .print-btn, .item-actions { display:none !important; }
+    .tab-panel{ display:block !important; }
+    body{ background:#fff; }
+  }
+
+  /* wanted tab */
+  .wanted-item{
+    background:var(--card); border:1px solid rgba(179,121,12,0.25);
+    border-radius:16px; padding:14px 16px; margin-bottom:12px; box-shadow:var(--shadow);
+  }
+  .wanted-item .top-row{ display:flex; justify-content:space-between; align-items:center; }
+  .wanted-item .plate-badge{ font-family:'Cairo',sans-serif; font-weight:800; font-size:17px; }
+  .wanted-item .tag{ color:var(--warn); font-size:12.5px; display:flex; align-items:center; gap:5px; font-weight:700; }
+  .wanted-item .meta{ font-size:12px; color:var(--text-mid); margin-top:8px; line-height:1.9; }
+  .wanted-item .time{ font-size:10.5px; color:var(--text-low); margin-top:6px; }
+
+  .wanted-config{ margin-top:6px; }
+
+  .import-row{ margin-bottom:10px; }
+  .import-btn{
+    width:100%; background:#fff; border:1.5px dashed var(--blue-1); color:var(--blue-1);
+    border-radius:14px; padding:13px 14px; font-size:13px; font-family:'Cairo',sans-serif; font-weight:700;
+    cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px;
+  }
+  .import-btn:active{ transform:scale(0.98); }
+  .import-status{ font-size:11.5px; color:var(--text-mid); margin:6px 2px 14px; min-height:14px; }
+  .import-status.err{ color:var(--red); }
+  .import-status.ok{ color:var(--green); }
+  .wanted-config summary{
+    cursor:pointer; font-size:12.5px; color:var(--text-mid); font-family:'Cairo',sans-serif; font-weight:700;
+    list-style:none; padding:10px 4px;
+  }
+  .wanted-config summary::-webkit-details-marker{ display:none; }
+  textarea{
+    width:100%; background:var(--card); border:1px solid var(--line); border-radius:12px; color:var(--text-dark);
+    padding:10px; font-family:'Tajawal',sans-serif; font-size:12.5px; min-height:64px; resize:vertical;
+  }
+  .wanted-hint{ font-size:11px; color:var(--text-low); margin-top:6px; line-height:1.6; }
+
+  /* all-log tab */
+  .log-topbar{ display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; }
+  .log-topbar h2{ font-family:'Cairo',sans-serif; font-size:15px; }
+  .log-sub{ font-size:11.5px; color:var(--text-low); margin-top:2px; }
+  .download-row{ display:flex; gap:8px; margin-bottom:14px; flex-wrap:wrap; }
+  .download-btn{
+    border:1.5px solid var(--blue-1); color:var(--blue-1); background:#fff;
+    border-radius:100px; padding:9px 14px; font-size:11.5px; font-family:'Cairo',sans-serif; font-weight:700;
+    display:flex; align-items:center; gap:6px; cursor:pointer; flex:1; justify-content:center; white-space:nowrap;
+  }
+  .download-btn.ok{ border-color:var(--green); color:var(--green); }
+  .download-btn.warn{ border-color:var(--warn); color:var(--warn); }
+  .download-btn:disabled{ opacity:0.4; cursor:not-allowed; }
+  .log-item{
+    background:var(--card); border:1px solid var(--line); border-radius:14px;
+    padding:12px 14px; margin-bottom:10px; display:flex; align-items:center; justify-content:space-between;
+    box-shadow:var(--shadow);
+  }
+  .log-item .left{ display:flex; align-items:center; gap:10px; }
+  .log-item .icon{ font-size:16px; }
+  .log-item .icon.ok{ color:var(--green); }
+  .log-item .icon.warn{ color:var(--warn); }
+  .log-item .icon.bad{ color:var(--red); }
+  .log-item .info b{ font-family:'Cairo',sans-serif; font-size:14px; display:block; }
+  .log-item .info span{ font-size:10.5px; color:var(--text-low); }
+  .log-item .status-txt{ font-size:11.5px; font-weight:700; }
+  .log-item .status-txt.ok{ color:var(--green); }
+  .log-item .status-txt.warn{ color:var(--warn); }
+  .log-item .status-txt.bad{ color:var(--red); }
+
+  /* bottom nav */
+  nav.bottom-nav{
+    position:fixed; bottom:0; left:50%; transform:translateX(-50%);
+    width:100%; max-width:480px; background:#fff;
+    border-top:1px solid var(--line);
+    display:flex; padding:10px 10px 14px;
+    box-shadow:0 -6px 18px rgba(20,60,110,0.08);
+  }
+  nav.bottom-nav button{
+    flex:1; background:none; border:none; cursor:pointer;
+    display:flex; flex-direction:column; align-items:center; gap:4px;
+    color:var(--text-low); font-size:11.5px; font-family:'Tajawal',sans-serif;
+    padding:6px 0;
+  }
+  nav.bottom-nav button .ic{ font-size:19px; }
+  nav.bottom-nav button.active{ color:var(--blue-1); font-weight:700; }
+  nav.bottom-nav button.active .ic{ transform:scale(1.05); }
+
+  /* toast */
+  #toast-wrap{
+    position:fixed; top:14px; left:50%; transform:translateX(-50%);
+    z-index:50; display:flex; flex-direction:column; gap:8px; width:calc(100% - 32px); max-width:448px;
+  }
+  .toast{
+    background:#fff; border:1px solid var(--line); border-radius:14px; padding:12px 14px;
+    box-shadow:var(--shadow); display:flex; align-items:center; gap:10px;
+    animation: slideDown .25s ease, fadeOut .4s ease 2.6s forwards;
+  }
+  .toast.warn{ border-color: rgba(179,121,12,0.4); }
+  .toast .ic{ font-size:20px; }
+  .toast .body b{ font-family:'Cairo',sans-serif; display:block; font-size:13.5px; color:var(--text-dark); }
+  .toast .body span{ font-size:11.5px; color:var(--text-low); }
+  @keyframes slideDown{ from{opacity:0; transform:translateY(-14px);} to{opacity:1; transform:translateY(0);} }
+  @keyframes fadeOut{ to{opacity:0; transform:translateY(-8px);} }
+</style>
+</head>
+<body>
+<div id="toast-wrap"></div>
+<div class="app">
+
+  <header>
+    <button class="hdr-icon" id="themeBtn">🌙</button>
+    <h1>بوابة الفحص الصوتي</h1>
+    <button class="hdr-icon" id="resetBtn">⏻</button>
+  </header>
+
+  <main>
+    <div id="inAppWarning" class="no-support" style="display:none;"></div>
+    <div id="noSupportMsg" class="no-support" style="display:none;">
+      المتصفح ده مش بيدعم التعرف الصوتي (Web Speech API). جربي كروم على الموبايل أو اللابتوب، أو استخدمي الإدخال اليدوي.
+    </div>
+
+    <!-- tab: الفحص -->
+    <section class="tab-panel active" id="tab-scan">
+      <div class="session-card" id="sessionCard">
+        <div class="mic-search-zone">
+          <button class="big-mic-btn" id="micBtn">
+            <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Z"/>
+              <path d="M19 11a7 7 0 0 1-14 0"/>
+              <path d="M12 18v3"/>
+            </svg>
+          </button>
+          <div class="mic-status" id="sessionSubtitle">دوسي وقولي رقم وحروف اللوحة</div>
+        </div>
+
+        <div class="transcript-box" id="transcriptBox" style="display:none;">سمعت: —</div>
+        <div class="result-box" id="resultBox"></div>
+
+        <div class="manual-row">
+          <input type="text" id="manualInput" placeholder="أو اكتبي اللوحة هنا: ر ب ل 2626">
+          <button class="add" id="manualAdd">بحث</button>
+        </div>
+      </div>
+
+      <div class="table-card">
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>الحالة</th><th>الأرقام</th><th>الحروف</th></tr></thead>
+            <tbody id="plateBody">
+              <tr class="empty-row"><td colspan="3">لسه مفيش لوحات — دوسي المايك وابدئي الكلام</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="session-count-wrap">
+        <div class="session-count">🚗 لوحات الجلسة <b id="sessionCount">0</b></div>
+        <button class="undo-btn" id="undoBtn" title="مسح آخر لوحة وإعادة القول">↩️ تراجع</button>
+      </div>
+    </section>
+
+    <!-- tab: مطلوب -->
+    <section class="tab-panel" id="tab-wanted">
+      <div class="import-row">
+        <button class="import-btn" id="importExcelBtn">📁 رفع ملف إكسيل باللوحات</button>
+        <input type="file" id="excelFileInput" accept=".xlsx,.xls,.csv" style="display:none;">
+      </div>
+      <div class="import-status" id="importStatus"></div>
+
+      <div id="wantedItems"></div>
+      <div id="wantedEmpty" class="table-card" style="padding:34px 10px; text-align:center; color:var(--text-low); font-size:12.5px;">
+        لسه مفيش لوحات مطلوبة اتسجلت في الجلسة
+      </div>
+
+      <details class="wanted-config">
+        <summary>⚙️ تعديل قائمة اللوحات المطلوبة (<span id="wantedCount">0</span> لوحة)</summary>
+        <textarea id="wantedList" placeholder="اكتبي كل لوحة في سطر: الحروف مسافة الأرقام"></textarea>
+        <div class="wanted-hint">أي لوحة متقالة بالصوت وتطابق واحدة هنا هتتسجل "مطلوبة". رفع ملف الإكسيل بيضيف لوحاته هنا تلقائي.</div>
+      </details>
+    </section>
+
+    <!-- tab: الكل -->
+    <section class="tab-panel" id="tab-all">
+      <div class="log-topbar">
+        <div>
+          <h2>السجل الشامل</h2>
+          <div class="log-sub">كل محاولات الفحص في الجلسة</div>
+        </div>
+        <button class="print-btn" id="printBtn">🖨️ طباعة / PDF</button>
+      </div>
+      <div class="stats-card" id="statsCard"></div>
+      <div class="download-row">
+        <button class="download-btn ok" id="downloadOkBtn" disabled>⬇️ تنزيل السليمة</button>
+        <button class="download-btn warn" id="downloadWantedBtn" disabled>⬇️ تنزيل المطلوبة</button>
+        <button class="download-btn all" id="downloadLogBtn" disabled>⬇️ تنزيل الكل</button>
+      </div>
+      <div id="allItems"></div>
+      <div id="allEmpty" class="table-card" style="padding:34px 10px; text-align:center; color:var(--text-low); font-size:12.5px;">
+        لسه مفيش محاولات فحص مسجّلة
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <button data-tab="tab-wanted" id="navWanted"><span class="ic">⚠️</span>مطلوب</button>
+    <button data-tab="tab-scan" id="navScan" class="active"><span class="ic">📷</span>الفحص</button>
+    <button data-tab="tab-all" id="navAll"><span class="ic">📋</span>الكل</button>
+  </nav>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+(function(){
+  const micBtn = document.getElementById('micBtn');
+  const sessionSubtitle = document.getElementById('sessionSubtitle');
+  const transcriptBox = document.getElementById('transcriptBox');
+  const resultBox = document.getElementById('resultBox');
+  const plateBody = document.getElementById('plateBody');
+  const sessionCount = document.getElementById('sessionCount');
+  const undoBtn = document.getElementById('undoBtn');
+  const printBtn = document.getElementById('printBtn');
+  const wantedList = document.getElementById('wantedList');
+  const wantedCount = document.getElementById('wantedCount');
+  const importExcelBtn = document.getElementById('importExcelBtn');
+  const excelFileInput = document.getElementById('excelFileInput');
+  const importStatus = document.getElementById('importStatus');
+  const manualInput = document.getElementById('manualInput');
+  const manualAdd = document.getElementById('manualAdd');
+  const toastWrap = document.getElementById('toast-wrap');
+  const noSupportMsg = document.getElementById('noSupportMsg');
+  const inAppWarning = document.getElementById('inAppWarning');
+  const downloadLogBtn = document.getElementById('downloadLogBtn');
+  const downloadOkBtn = document.getElementById('downloadOkBtn');
+  const downloadWantedBtn = document.getElementById('downloadWantedBtn');
+  const wantedItems = document.getElementById('wantedItems');
+  const wantedEmpty = document.getElementById('wantedEmpty');
+  const allItems = document.getElementById('allItems');
+  const allEmpty = document.getElementById('allEmpty');
+  const themeBtn = document.getElementById('themeBtn');
+  const resetBtn = document.getElementById('resetBtn');
+
+  let allAttempts = [];
+  let plateCount = 0;
+  let listening = false;
+  let recognition = null;
+  let buf = { letters: [], numbers: '' };
+
+  // ---- Egyptian-dialect number words (ones/teens/tens/hundreds) + letter names ----
+  const ONES = {'صفر':0,'واحد':1,'واحده':1,'واحدة':1,'اتنين':2,'إتنين':2,'اثنين':2,'إثنين':2,'تلاتة':3,'تلات':3,'تلاته':3,'ثلاثة':3,'اربعة':4,'اربع':4,'اربعه':4,'أربعة':4,'خمسة':5,'خمس':5,'خمسه':5,'ستة':6,'سته':6,'ست':6,'سبعة':7,'سبع':7,'سبعه':7,'تمانية':8,'تمان':8,'تمانيه':8,'ثمانية':8,'تسعة':9,'تسع':9,'تسعه':9};
+  const TEENS = {'عشرة':10,'عشره':10,'حداشر':11,'احداشر':11,'إحداشر':11,'اتناشر':12,'إتناشر':12,'اثناعشر':12,'تلتاشر':13,'تلاتاشر':13,'ثلاثتاشر':13,'اربعتاشر':14,'اربعطاشر':14,'خمستاشر':15,'خمستعشر':15,'ستاشر':16,'سباتاشر':17,'سبعتاشر':17,'تمنتاشر':18,'ثمنتاشر':18,'تسعتاشر':19};
+  const TENS = {'عشرين':20,'تلاتين':30,'ثلاثين':30,'اربعين':40,'أربعين':40,'خمسين':50,'ستين':60,'سبعين':70,'تمانين':80,'ثمانين':80,'تسعين':90};
+  const HUNDREDS = {'ميه':100,'مية':100,'مائة':100,'ميتين':200,'مائتين':200,'تلتميه':300,'ثلاثمائة':300,'اربعميه':400,'اربعمائة':400,'خمسميه':500,'خمسمائة':500,'ستميه':600,'ستمائة':600,'سبعميه':700,'سبعمائة':700,'تمنميه':800,'ثمانمائة':800,'تسعميه':900,'تسعمائة':900};
+  const letterMap = {
+    'ألف':'أ','الف':'أ','أ':'أ','ا':'أ','باء':'ب','بيه':'ب','با':'ب','ب':'ب','تاء':'ت','تا':'ت','ت':'ت',
+    'ثاء':'ث','ث':'ث','جيم':'ج','ج':'ج','حاء':'ح','حا':'ح','ح':'ح','خاء':'خ','خ':'خ','دال':'د','د':'د',
+    'ذال':'ذ','ذ':'ذ','راء':'ر','را':'ر','ر':'ر','زاي':'ز','ز':'ز','سين':'س','س':'س','شين':'ش','ش':'ش',
+    'صاد':'ص','صا':'ص','ص':'ص','ضاد':'ض','ض':'ض','طاء':'ط','طا':'ط','ط':'ط','ظاء':'ظ','ظ':'ظ',
+    'عين':'ع','ع':'ع','غين':'غ','غ':'غ','فاء':'ف','فا':'ف','ف':'ف','قاف':'ق','ق':'ق','كاف':'ك','ك':'ك',
+    'لام':'ل','ل':'ل','ميم':'م','م':'م','نون':'ن','ن':'ن','هاء':'ه','ها':'ه','ه':'ه','واو':'و','و':'و',
+    'ياء':'ي','يا':'ي','ى':'ي','ي':'ي'
+  };
+
+  function isDigitToken(tok){ return /^[0-9]+$/.test(tok); }
+
+  function normalizeToken(token){
+    const indic = '٠١٢٣٤٥٦٧٨٩';
+    token = String(token).replace(/[٠-٩]/g, d => String(indic.indexOf(d)));
+    token = token.replace(/[\u0617-\u061A\u064B-\u0652\u0640]/g, ''); // diacritics/tatweel
+    token = token.replace(/[إأآ]/g, 'ا'); // unify alef forms
+    return token.trim();
+  }
+
+  // parses a whole spoken/typed chunk, understanding compound Egyptian numbers
+  // (e.g. "مية وستة وخمسين" = 156) as well as digit-by-digit or already-typed digits,
+  // and letter names (e.g. "راء" = ر). Returns { digits: '1234', letters: ['ر','ب','ل'] }
+  function parseSpokenChunk(raw){
+    const tokens = normalizeToken(raw).split(/\s+/).filter(Boolean);
+    const digitChunks = [];
+    const letterChunks = [];
+    let phraseValue = null;
+    const flushPhrase = () => { if(phraseValue !== null){ digitChunks.push(String(phraseValue)); phraseValue = null; } };
+
+    for(let tok of tokens){
+      let core = tok, leadingWa = false;
+      if(core.length > 1 && core[0] === 'و'){
+        const rest = core.slice(1);
+        if(rest in ONES || rest in TEENS || rest in TENS || rest in HUNDREDS || letterMap[rest] !== undefined){
+          leadingWa = true; core = rest;
+        }
+      }
+      // already-written digits (typed manually, or Arabic-Indic already converted above)
+      if(/^[0-9]+$/.test(core)){
+        flushPhrase();
+        digitChunks.push(core);
+        continue;
+      }
+      // mixed alnum token typed with no space, e.g. "ربل2626"
+      if(/[0-9]/.test(core) && /[\u0621-\u064A]/.test(core)){
+        flushPhrase();
+        const parts = core.match(/[0-9]+|[\u0621-\u064A]+/g) || [];
+        parts.forEach(p => {
+          if(/^[0-9]+$/.test(p)) digitChunks.push(p);
+          else if(letterMap[p] !== undefined) letterChunks.push(letterMap[p]);
+          else if(/^[\u0621-\u064A]{1,4}$/.test(p)) p.split('').forEach(ch => letterChunks.push(ch));
+        });
+        continue;
+      }
+      if(core in HUNDREDS || core in TEENS || core in TENS || core in ONES){
+        const val = (core in HUNDREDS) ? HUNDREDS[core] : (core in TEENS) ? TEENS[core] : (core in TENS) ? TENS[core] : ONES[core];
+        if(leadingWa && phraseValue !== null){ phraseValue += val; }
+        else { flushPhrase(); phraseValue = val; }
+        continue;
+      }
+      if(letterMap[core] !== undefined){
+        flushPhrase();
+        letterChunks.push(letterMap[core]);
+        continue;
+      }
+      // fused letters said/typed together as one word (e.g. "ربل" instead of "ر ب ل")
+      if(/^[\u0621-\u064A]{2,4}$/.test(core)){
+        flushPhrase();
+        core.split('').forEach(ch => letterChunks.push(ch));
+        continue;
+      }
+      // unknown word — ignore it, but close off any number phrase being built
+      flushPhrase();
+    }
+    flushPhrase();
+
+    return { digits: digitChunks.join(''), letters: letterChunks };
+  }
+
+  function classifyAndAdd(token){
+    const { digits, letters } = parseSpokenChunk(token);
+    if(digits) buf.numbers = (buf.numbers + digits).slice(0, 4);
+    letters.forEach(ch => { if(buf.letters.length < 3) buf.letters.push(ch); });
+  }
+
+  function showToastCustom(msg, warn){
+    const el = document.createElement('div');
+    el.className = 'toast' + (warn ? ' warn' : '');
+    el.innerHTML = `<div class="ic">🔎</div><div class="body"><b>${msg}</b></div>`;
+    toastWrap.appendChild(el);
+    setTimeout(()=> el.remove(), 3400);
+  }
+
+  function parseWantedList(){
+    return wantedList.value.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{
+      l = normalizeToken(l);
+      const numMatches = l.match(/[0-9]+/g) || [];
+      const letMatches = l.match(/[\u0621-\u064A]+/g) || [];
+      return { letters: letMatches.join('').slice(0,3), numbers: numMatches.join('').slice(0,4) };
+    });
+  }
+  function isWanted(letters, numbers){
+    const list = parseWantedList();
+    return list.some(item => item.numbers === numbers && (item.letters === letters || item.letters === ''));
+  }
+  function refreshWantedCount(){
+    wantedCount.textContent = parseWantedList().length;
+  }
+  wantedList.addEventListener('input', refreshWantedCount);
+
+  // ---- Excel/CSV import ----
+  importExcelBtn.addEventListener('click', () => excelFileInput.click());
+
+  excelFileInput.addEventListener('change', function(e){
+    const file = e.target.files[0];
+    if(!file) return;
+    importStatus.className = 'import-status';
+    importStatus.textContent = 'بيتقرأ الملف...';
+
+    if(typeof XLSX === 'undefined'){
+      importStatus.className = 'import-status err';
+      importStatus.textContent = 'مكتبة قراءة الإكسيل مش محمّلة — تأكدي إن عندك اتصال بالإنترنت وجرّبي تاني.';
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = function(ev){
+      try{
+        const data = new Uint8Array(ev.target.result);
+        const workbook = XLSX.read(data, { type: 'array' });
+        const sheet = workbook.Sheets[workbook.SheetNames[0]];
+        const rows = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '' });
+        const extracted = extractPlatesFromRows(rows);
+
+        if(extracted.length === 0){
+          importStatus.className = 'import-status err';
+          importStatus.textContent = 'مش لاقي أعمدة لوحات في الملف ده. اعملي عمود للحروف وعمود للأرقام (أو عمود واحد فيه اللوحة كاملة) وجربي تاني.';
+          return;
+        }
+
+        // merge with existing list, skipping exact duplicates
+        const existing = parseWantedList();
+        const existingKeys = new Set(existing.map(p => p.letters + '|' + p.numbers));
+        const newLines = [];
+        extracted.forEach(p => {
+          const key = p.letters + '|' + p.numbers;
+          if(!existingKeys.has(key)){ existingKeys.add(key); newLines.push(`${p.letters} ${p.numbers}`.trim()); }
+        });
+
+        const currentText = wantedList.value.trim();
+        wantedList.value = (currentText ? currentText + '\n' : '') + newLines.join('\n');
+        refreshWantedCount();
+
+        importStatus.className = 'import-status ok';
+        importStatus.textContent = `تم استيراد ${newLines.length} لوحة جديدة من "${file.name}" (إجمالي القائمة الآن: ${parseWantedList().length}).`;
+        showToastCustom(`اتضافت ${newLines.length} لوحة من الملف`, false);
+      } catch(err){
+        importStatus.className = 'import-status err';
+        importStatus.textContent = 'حصل خطأ في قراءة الملف — تأكدي إنه ملف إكسيل أو CSV سليم.';
+        console.error(err);
+      }
+    };
+    reader.readAsArrayBuffer(file);
+    excelFileInput.value = '';
+  });
+
+  // Accepts rows as arrays. Looks for header names like "حروف/letters" and "ارقام/numbers",
+  // or falls back to column A = letters, column B = numbers, or a single combined "لوحة" column.
+  function extractPlatesFromRows(rows){
+    if(!rows || rows.length === 0) return [];
+    const results = [];
+    const normCell = v => String(v == null ? '' : v).trim();
+
+    const headerRow = rows[0].map(normCell);
+    const letterColIdx = headerRow.findIndex(h => /حروف|letters?/i.test(h));
+    const numberColIdx = headerRow.findIndex(h => /ارقام|أرقام|رقم|numbers?/i.test(h));
+    const combinedColIdx = headerRow.findIndex(h => /لوحة|plate/i.test(h));
+
+    const hasHeader = letterColIdx !== -1 || numberColIdx !== -1 || combinedColIdx !== -1;
+    const dataRows = hasHeader ? rows.slice(1) : rows;
+
+    dataRows.forEach(row => {
+      if(!row || row.every(c => normCell(c) === '')) return;
+      let letters = '', numbers = '';
+
+      if(letterColIdx !== -1 || numberColIdx !== -1){
+        letters = letterColIdx !== -1 ? normCell(row[letterColIdx]) : '';
+        numbers = numberColIdx !== -1 ? normCell(row[numberColIdx]) : '';
+      } else if(combinedColIdx !== -1){
+        const combined = normCell(row[combinedColIdx]);
+        numbers = (combined.match(/[0-9٠-٩]+/g) || []).join('');
+        letters = combined.replace(/[0-9٠-٩\s]/g, '');
+      } else {
+        // no header: assume col A = letters, col B = numbers
+        letters = normCell(row[0]);
+        numbers = normCell(row[1]);
+        // if col A looks numeric and col B looks like letters, swap
+        if(/^[0-9٠-٩]+$/.test(letters) && /[\u0621-\u064A]/.test(numbers)){
+          [letters, numbers] = [numbers, letters];
+        }
+      }
+
+      letters = normalizeToken(letters).replace(/[^\u0621-\u064A]/g, '');
+      numbers = numbers.replace(/[٠-٩]/g, d => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))).replace(/[^0-9]/g, '').slice(0,4);
+
+      if(letters || numbers) results.push({ letters, numbers });
+    });
+
+    return results;
+  }
+
+  function renderWantedTab(){
+    const wantedOnly = allAttempts.filter(a=>a.status==='wanted');
+    wantedEmpty.style.display = wantedOnly.length ? 'none' : 'block';
+    wantedItems.innerHTML = wantedOnly.map(a => `
+      <div class="wanted-item">
+        <div class="top-row">
+          <span class="plate-badge">${a.letters} &nbsp; ${a.numbers}</span>
+          <span class="tag">⚠️ مطلوب</span>
+        </div>
+        <div class="meta">تم رصدها بالفحص الصوتي</div>
+        <div class="time">${a.time}</div>
+        <div class="item-actions">
+          <button class="mini-btn" onclick="shareWhatsApp('${a.id}')">📤 مشاركة واتساب</button>
+          <button class="mini-btn danger" onclick="deleteAttempt('${a.id}')">🗑️ حذف</button>
+        </div>
+      </div>`).join('');
+  }
+  function renderAllTab(){
+    allEmpty.style.display = allAttempts.length ? 'none' : 'block';
+    downloadLogBtn.disabled = allAttempts.length === 0;
+    downloadOkBtn.disabled = allAttempts.filter(a=>a.status==='ok').length === 0;
+    downloadWantedBtn.disabled = allAttempts.filter(a=>a.status==='wanted').length === 0;
+    allItems.innerHTML = allAttempts.map(a=>{
+      const cls = a.status==='wanted' ? 'warn' : (a.status==='bad' ? 'bad' : 'ok');
+      const icon = a.status==='wanted' ? '⚠️' : (a.status==='bad' ? '❗' : '✅');
+      const label = a.status==='wanted' ? 'مطلوب' : (a.status==='bad' ? 'تعذّر التعرف' : 'سليمة');
+      return `<div class="log-item">
+        <div class="left">
+          <span class="icon ${cls}">${icon}</span>
+          <div class="info">
+            <b>${a.letters} &nbsp; ${a.numbers}</b>
+            <span>${a.time}</span>
+            ${a.note ? `<span class="note-txt">📝 ${a.note}</span>` : ''}
+          </div>
+        </div>
+        <div class="log-item-right">
+          <span class="status-txt ${cls}">${label}</span>
+          <div class="item-actions">
+            <button class="mini-btn" onclick="setNote('${a.id}')">📝</button>
+            <button class="mini-btn danger" onclick="deleteAttempt('${a.id}')">🗑️</button>
+          </div>
+        </div>
+      </div>`;
+    }).join('');
+  }
+  function shareWhatsApp(id){
+    const item = allAttempts.find(a => a.id === id);
+    if(!item) return;
+    const msg = `⚠️ لوحة مطلوبة: ${item.letters} ${item.numbers}\nالوقت: ${item.time}`;
+    window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
+  }
+
+  function finalizePlate(){
+    const letters = buf.letters.join('');
+    const numbers = buf.numbers;
+    buf = { letters: [], numbers: '' };
+    if(!letters && !numbers) return;
+
+    const bad = !numbers;
+    const wanted = !bad && isWanted(letters, numbers);
+    const statusKey = bad ? 'bad' : (wanted ? 'wanted' : 'ok');
+
+    plateCount++;
+    sessionCount.textContent = plateCount;
+
+    const now = new Date();
+    const timeStr = now.toLocaleString('ar-EG', { hour12:true });
+    const id = 'p' + Date.now() + Math.random().toString(36).slice(2, 7);
+    allAttempts.unshift({ id, ts: now.getTime(), time: timeStr, letters: letters || '—', numbers: numbers || '—', status: statusKey, note: '' });
+    saveAttempts();
+
+    beep(statusKey);
+    speak(statusKey === 'wanted' ? 'لوحة مطلوبة' : (statusKey === 'bad' ? 'تعذر التعرف' : 'لوحة سليمة'));
+
+    renderScanTable();
+    renderWantedTab();
+    renderAllTab();
+    renderStats();
+    showResultCard(letters, numbers, statusKey);
+  }
+
+  function showResultCard(letters, numbers, statusKey){
+    const label = statusKey === 'ok' ? 'سليمة ✅' : (statusKey === 'wanted' ? 'مطلوبة ⚠️' : 'تعذّر التعرف على الأرقام ❗');
+    resultBox.innerHTML = `
+      <div class="result-card ${statusKey}">
+        <div class="result-plate">${letters || '—'} &nbsp; ${numbers || '—'}</div>
+        <div class="result-label">${label}</div>
+      </div>`;
+  }
+
+  function renderScanTable(){
+    if(allAttempts.length === 0){
+      plateBody.innerHTML = '<tr class="empty-row"><td colspan="3">لسه مفيش لوحات — دوسي المايك وابدئي الكلام</td></tr>';
+      return;
+    }
+    plateBody.innerHTML = allAttempts.map(a => {
+      const cls = a.status === 'ok' ? 'ok' : (a.status === 'wanted' ? 'warn' : 'bad');
+      const icon = a.status === 'ok' ? '✅' : (a.status === 'wanted' ? '⚠️' : '❗');
+      const label = a.status === 'ok' ? 'سليمة' : (a.status === 'wanted' ? 'مطلوب' : 'تعذّر');
+      return `<tr class="${cls}" data-id="${a.id}">
+        <td><span class="status-icon ${cls}">${icon}</span><span class="status-label">${label}</span></td>
+        <td class="plate-num">${a.numbers}</td>
+        <td class="plate-let">${a.letters}</td>
+      </tr>`;
+    }).join('');
+  }
+
+  function deleteAttempt(id){
+    allAttempts = allAttempts.filter(a => a.id !== id);
+    plateCount = allAttempts.length;
+    sessionCount.textContent = plateCount;
+    saveAttempts();
+    renderScanTable();
+    renderWantedTab();
+    renderAllTab();
+    renderStats();
+  }
+
+  function undoLast(){
+    if(allAttempts.length === 0) return;
+    allAttempts.shift();
+    plateCount = allAttempts.length;
+    sessionCount.textContent = plateCount;
+    saveAttempts();
+    renderScanTable();
+    renderWantedTab();
+    renderAllTab();
+    renderStats();
+    showToastCustom('اتشالت آخر لوحة، قوليها تاني', false);
+  }
+
+  function setNote(id){
+    const item = allAttempts.find(a => a.id === id);
+    if(!item) return;
+    const val = prompt('ملاحظة على اللوحة ' + item.letters + ' ' + item.numbers, item.note || '');
+    if(val === null) return;
+    item.note = val.trim();
+    saveAttempts();
+    renderAllTab();
+  }
+
+  // ---- audio feedback (no external files needed) ----
+  let feedbackAudioCtx = null;
+  function beep(statusKey){
+    try{
+      feedbackAudioCtx = feedbackAudioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      const ctx = feedbackAudioCtx;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain); gain.connect(ctx.destination);
+      const freq = statusKey === 'wanted' ? 440 : (statusKey === 'bad' ? 220 : 880);
+      osc.frequency.value = freq;
+      osc.type = 'sine';
+      gain.gain.setValueAtTime(0.001, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.15, ctx.currentTime + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.18);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.2);
+      if(statusKey === 'wanted'){
+        setTimeout(() => {
+          const osc2 = ctx.createOscillator(); const gain2 = ctx.createGain();
+          osc2.connect(gain2); gain2.connect(ctx.destination);
+          osc2.frequency.value = 440; osc2.type = 'sine';
+          gain2.gain.setValueAtTime(0.001, ctx.currentTime);
+          gain2.gain.exponentialRampToValueAtTime(0.15, ctx.currentTime + 0.02);
+          gain2.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.18);
+          osc2.start(); osc2.stop(ctx.currentTime + 0.2);
+        }, 220);
+      }
+    }catch(e){ /* audio not available — ignore silently */ }
+  }
+  function speak(text){
+    try{
+      if(!('speechSynthesis' in window)) return;
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'ar-EG';
+      u.rate = 1.05;
+      window.speechSynthesis.speak(u);
+    }catch(e){}
+  }
+
+  // ---- persistence (localStorage — this is a standalone hosted page, not a Claude artifact) ----
+  function saveAttempts(){
+    try{ localStorage.setItem('natour_attempts', JSON.stringify(allAttempts)); }catch(e){}
+  }
+  function loadAttempts(){
+    try{
+      const raw = localStorage.getItem('natour_attempts');
+      if(raw) allAttempts = JSON.parse(raw);
+    }catch(e){ allAttempts = []; }
+  }
+  function saveWantedList(){
+    try{ localStorage.setItem('natour_wanted_list', wantedList.value); }catch(e){}
+  }
+  function loadWantedList(){
+    try{
+      const raw = localStorage.getItem('natour_wanted_list');
+      if(raw !== null) return raw;
+    }catch(e){}
+    return null;
+  }
+
+  // ---- stats + mini chart ----
+  function renderStats(){
+    const statsEl = document.getElementById('statsCard');
+    if(!statsEl) return;
+    const total = allAttempts.length;
+    const wanted = allAttempts.filter(a => a.status === 'wanted').length;
+    const ok = allAttempts.filter(a => a.status === 'ok').length;
+    const bad = allAttempts.filter(a => a.status === 'bad').length;
+    const accuracy = total ? Math.round(((ok + wanted) / total) * 100) : 0;
+
+    // plates per hour (last 12 hours with data)
+    const hourCounts = {};
+    allAttempts.forEach(a => {
+      const d = new Date(a.ts || Date.now());
+      const key = d.getHours();
+      hourCounts[key] = (hourCounts[key] || 0) + 1;
+    });
+    const hours = Object.keys(hourCounts).map(Number).sort((a,b)=>a-b).slice(-12);
+    const maxCount = Math.max(1, ...hours.map(h => hourCounts[h]));
+    const barsHtml = hours.map(h => {
+      const c = hourCounts[h];
+      const pct = Math.round((c / maxCount) * 100);
+      return `<div class="chart-bar-wrap"><div class="chart-bar" style="height:${Math.max(pct,8)}%"><span>${c}</span></div><div class="chart-label">${h}</div></div>`;
+    }).join('');
+
+    statsEl.innerHTML = `
+      <div class="stats-grid">
+        <div class="stat-box"><b>${total}</b><span>الإجمالي</span></div>
+        <div class="stat-box wanted"><b>${wanted}</b><span>مطلوبة</span></div>
+        <div class="stat-box ok"><b>${ok}</b><span>سليمة</span></div>
+        <div class="stat-box"><b>${accuracy}%</b><span>نسبة الوضوح</span></div>
+      </div>
+      ${hours.length ? `<div class="chart-wrap">${barsHtml}</div><div class="chart-caption">عدد اللوحات حسب الساعة</div>` : ''}
+    `;
+  }
+
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const isSecure = window.isSecureContext || location.hostname === 'localhost';
+
+  // ---- detect in-app browsers (WhatsApp/Facebook/Instagram/etc.) ----
+  // these embedded webviews frequently block microphone access entirely, silently.
+  (function checkInAppBrowser(){
+    const ua = navigator.userAgent || '';
+    const isInApp = /FBAN|FBAV|FB_IAB|Instagram|WhatsApp|Line\/|MicroMessenger|TikTok/i.test(ua);
+    if(isInApp){
+      inAppWarning.style.display = 'block';
+      inAppWarning.innerHTML = '\u26a0\ufe0f \u064a\u0628\u062f\u0648 \u0625\u0646\u0643 \u0641\u0627\u062a\u062d\u0629 \u0627\u0644\u0631\u0627\u0628\u0637 \u062f\u0647 \u0645\u0646 \u062c\u0648\u0647 \u0648\u0627\u062a\u0633\u0627\u0628/\u0641\u064a\u0633\u0628\u0648\u0643/\u0625\u0646\u0633\u062a\u062c\u0631\u0627\u0645 \u0645\u0628\u0627\u0634\u0631\u0629. \u0627\u0641\u062a\u062d\u064a\u0647\u0627 \u0645\u0646 \u0643\u0631\u0648\u0645 \u0645\u0628\u0627\u0634\u0631\u0629 \u0639\u0634\u0627\u0646 \u0627\u0644\u0645\u0627\u064a\u0643 \u064a\u0634\u062a\u063a\u0644.';
+    }
+  })();
+
+  if(!isSecure){
+    noSupportMsg.style.display = 'block';
+    noSupportMsg.textContent = '\u0627\u0644\u0645\u0627\u064a\u0643 \u0645\u062d\u062a\u0627\u062c \u0631\u0627\u0628\u0637 \u0622\u0645\u0646 (https) \u0645\u0634 \u0645\u0644\u0641 \u0645\u0628\u0627\u0634\u0631.';
+    micBtn.disabled = true; micBtn.style.opacity = 0.5;
+  } else if(!SR){
+    noSupportMsg.style.display = 'block';
+    noSupportMsg.textContent = '\u0627\u0644\u0645\u062a\u0635\u0641\u062d \u062f\u0647 \u0645\u0634 \u0628\u064a\u062f\u0639\u0645 \u0627\u0644\u062a\u0639\u0631\u0641 \u0627\u0644\u0635\u0648\u062a\u064a. \u062c\u0631\u0628\u064a \u0643\u0631\u0648\u0645.';
+    micBtn.disabled = true; micBtn.style.opacity = 0.5;
+  } else {
+    recognition = new SR();
+    recognition.lang = 'ar-EG';
+    recognition.interimResults = true;
+    recognition.maxAlternatives = 1;
+
+    recognition.onstart = () => {
+      sessionSubtitle.textContent = 'بتسمعك دلوقتي... قولي اللوحة';
+      transcriptBox.style.display = 'block';
+      transcriptBox.textContent = 'سمعت: —';
+      resultBox.innerHTML = '';
+    };
+    recognition.onresult = (event) => {
+      let finalText = '';
+      let interimText = '';
+      for(let i = 0; i < event.results.length; i++){
+        const transcript = event.results[i][0].transcript;
+        if(event.results[i].isFinal) finalText += transcript + ' ';
+        else interimText += transcript + ' ';
+      }
+      transcriptBox.textContent = 'سمعت: ' + ((finalText + interimText).trim() || '—');
+      if(finalText.trim()){
+        classifyAndAdd(finalText.trim());
+        finalizePlate();
+      }
+    };
+    recognition.onerror = (e) => {
+      if(e.error === 'not-allowed'){
+        sessionSubtitle.textContent = 'من فضلك اسمحي باستخدام المايك';
+      } else if(e.error === 'audio-capture'){
+        sessionSubtitle.textContent = 'مفيش مايك متاح على الجهاز ده';
+      } else if(e.error === 'no-speech'){
+        sessionSubtitle.textContent = 'مسمعتش صوت، جربي تاني وقولي بصوت واضح';
+      } else {
+        sessionSubtitle.textContent = 'حصلت مشكلة، جربي تاني';
+      }
+    };
+    recognition.onend = () => {
+      listening = false;
+      micBtn.classList.remove('listening');
+    };
+  }
+
+  function startSearch(){
+    if(!recognition || listening) return;
+    listening = true;
+    micBtn.classList.add('listening');
+    sessionSubtitle.textContent = 'بيطلب إذن المايك...';
+
+    if(!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)){
+      sessionSubtitle.textContent = 'المتصفح ده مش بيدعم الوصول للمايك';
+      listening = false; micBtn.classList.remove('listening');
+      return;
+    }
+    navigator.mediaDevices.getUserMedia({ audio: true }).then(() => {
+      try{ recognition.start(); }
+      catch(e){
+        sessionSubtitle.textContent = 'حصل خطأ في بدء الاستماع';
+        listening = false; micBtn.classList.remove('listening');
+      }
+    }).catch(() => {
+      sessionSubtitle.textContent = 'مرفوض إذن المايك — سمحي بيه من إعدادات المتصفح';
+      listening = false; micBtn.classList.remove('listening');
+    });
+  }
+  micBtn.addEventListener('click', startSearch);
+
+  manualAdd.addEventListener('click', function(){
+    const val = manualInput.value.trim();
+    if(!val) return;
+    classifyAndAdd(val);
+    finalizePlate();
+    manualInput.value = '';
+  });
+
+  function downloadLog(filterFn, filenamePart){
+    const list = filterFn ? allAttempts.filter(filterFn) : allAttempts;
+    if(list.length === 0) return;
+    const statusLabel = s => s==='wanted' ? 'مطلوب' : (s==='bad' ? 'تعذر التعرف' : 'سليمة');
+    const header = 'الوقت,الحروف,الأرقام,الحالة';
+    const rows = list.map(a => `${a.time},${a.letters},${a.numbers},${statusLabel(a.status)}`);
+    const csvContent = '\uFEFF' + [header, ...rows].join('\n');
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    const stamp = new Date().toISOString().slice(0,19).replace(/[:T]/g,'-');
+    a.href = url; a.download = `${filenamePart}-${stamp}.csv`;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+  downloadLogBtn.addEventListener('click', () => downloadLog(null, 'سجل-كل-اللوحات'));
+  downloadOkBtn.addEventListener('click', () => downloadLog(a => a.status === 'ok', 'لوحات-سليمة'));
+  downloadWantedBtn.addEventListener('click', () => downloadLog(a => a.status === 'wanted', 'لوحات-مطلوبة'));
+
+  // tabs
+  const tabs = { 'tab-scan': document.getElementById('tab-scan'), 'tab-wanted': document.getElementById('tab-wanted'), 'tab-all': document.getElementById('tab-all') };
+  const navBtns = document.querySelectorAll('nav.bottom-nav button');
+  navBtns.forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      navBtns.forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      Object.values(tabs).forEach(t=>t.classList.remove('active'));
+      tabs[btn.dataset.tab].classList.add('active');
+    });
+  });
+
+  // theme toggle (light / dark)
+  let dark = false;
+  themeBtn.addEventListener('click', ()=>{
+    dark = !dark;
+    document.body.style.background = dark ? '#0c1614' : '';
+    themeBtn.textContent = dark ? '☀️' : '🌙';
+  });
+
+  // reset session
+  resetBtn.addEventListener('click', ()=>{
+    if(!confirm('هل تريدين مسح كل بيانات الجلسة (اللوحات المسجّلة)؟')) return;
+    if(listening) stopSession();
+    allAttempts = []; plateCount = 0; sessionCount.textContent = 0;
+    saveAttempts();
+    renderScanTable(); renderWantedTab(); renderAllTab(); renderStats();
+  });
+
+  // ---- initial load: restore persisted wanted-list + session log ----
+  const savedWanted = loadWantedList();
+  wantedList.value = (savedWanted !== null) ? savedWanted : 'ر ب ل 2626\nد ب 1159';
+  refreshWantedCount();
+  wantedList.addEventListener('input', saveWantedList);
+
+  loadAttempts();
+  plateCount = allAttempts.length;
+  sessionCount.textContent = plateCount;
+  renderScanTable();
+  renderWantedTab();
+  renderAllTab();
+  renderStats();
+
+  undoBtn.addEventListener('click', undoLast);
+  printBtn.addEventListener('click', () => window.print());
+
+  // expose functions referenced from inline onclick="" handlers (they run in
+  // global/window scope, not inside this closure)
+  window.deleteAttempt = deleteAttempt;
+  window.setNote = setNote;
+  window.shareWhatsApp = shareWhatsApp;
+
+  // register service worker so the page becomes an installable PWA
+  if('serviceWorker' in navigator){
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch(err => console.warn('SW register failed', err));
+    });
+  }
+})();
+</script>
+</body>
+</html>
